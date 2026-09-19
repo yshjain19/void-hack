@@ -440,7 +440,7 @@ class OpenRouterLLMClient(BaseLLMClient):
     """OpenRouter client — access to free models."""
     def __init__(self, api_key: str | None = None, model: str | None = None):
         self.api_key = api_key or settings.LLM_API_KEY
-        self.model = model or "meta-llama/llama-3.2-3b-instruct:free"
+        self.model = model or "deepseek/deepseek-v4-flash-0731:free"
 
     async def complete(self, prompt: str) -> dict[str, Any]:
         import httpx

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import {
   KeyRound, Sparkles, Check, AlertCircle, Eye, EyeOff,
   ExternalLink, Loader2, X, RefreshCw, Cpu, CheckCircle2,
@@ -114,11 +115,17 @@ export default function ApiKeyModal({ isOpen, onClose, onSaved }: ApiKeyModalPro
 
   const currentMeta = PROVIDER_DEFAULTS[provider]
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-xl overflow-hidden animate-scale-in my-8">
+  const modalContent = (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-xs animate-fade-in overflow-y-auto"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-scale-in my-auto relative z-[101]"
+        onClick={e => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/50">
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/50 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center shadow-xs">
               <KeyRound className="w-5 h-5" />
@@ -135,14 +142,14 @@ export default function ApiKeyModal({ isOpen, onClose, onSaved }: ApiKeyModalPro
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-5 overflow-y-auto flex-1">
           {/* Free Provider Recommendations Notice */}
           <div className="p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl text-xs text-emerald-950 space-y-2">
             <div className="flex items-center justify-between font-bold text-emerald-900">
@@ -322,7 +329,7 @@ export default function ApiKeyModal({ isOpen, onClose, onSaved }: ApiKeyModalPro
         </div>
 
         {/* Footer actions */}
-        <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between">
+        <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={handleTestKey}
@@ -363,4 +370,8 @@ export default function ApiKeyModal({ isOpen, onClose, onSaved }: ApiKeyModalPro
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent
 }

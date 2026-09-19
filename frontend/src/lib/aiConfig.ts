@@ -45,17 +45,18 @@ export const PROVIDER_DEFAULTS: Record<AIProvider, ProviderMeta> = {
     name: 'OpenRouter (Free Models)',
     badge: 'Free AI Models',
     isFree: true,
-    defaultModel: 'meta-llama/llama-3.2-3b-instruct:free',
+    defaultModel: 'deepseek/deepseek-v4-flash-0731:free',
     models: [
-      'meta-llama/llama-3.2-3b-instruct:free',
-      'google/gemini-2.0-flash-exp:free',
+      'deepseek/deepseek-v4-flash-0731:free',
       'deepseek/deepseek-r1:free',
+      'google/gemini-2.0-flash-exp:free',
+      'meta-llama/llama-3.2-3b-instruct:free',
       'mistralai/mistral-7b-instruct:free',
     ],
     keyPlaceholder: 'sk-or-... (Free key from openrouter.ai)',
     keyPrefix: 'sk-or-',
     helpUrl: 'https://openrouter.ai/keys',
-    notes: 'Access free open-weights and DeepSeek R1 models with zero subscription.',
+    notes: 'Access free DeepSeek V4 Flash and R1 models with zero subscription.',
   },
   mock: {
     name: 'CyberTrace Neural Forensics',
@@ -132,7 +133,13 @@ export function getAiConfig(): AIConfig {
   const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY)
   const apiKey = savedKey && savedKey.trim() !== '' ? savedKey.trim() : (DEFAULT_FREE_KEYS[provider] || DEFAULT_FREE_KEYS['groq'] || '')
   let model = localStorage.getItem(STORAGE_KEYS.MODEL)
-  if (!model || model === 'llama-3.3-70b-versatile' || model === 'cybertrace-forensics-v1' || (provider === 'groq' && !PROVIDER_DEFAULTS.groq.models.includes(model))) {
+  if (
+    !model ||
+    model === 'llama-3.3-70b-versatile' ||
+    model === 'cybertrace-forensics-v1' ||
+    (provider === 'groq' && !PROVIDER_DEFAULTS.groq.models.includes(model)) ||
+    (provider === 'openrouter' && (model === 'meta-llama/llama-3.2-3b-instruct:free' || !PROVIDER_DEFAULTS.openrouter.models.includes(model)))
+  ) {
     model = PROVIDER_DEFAULTS[provider]?.defaultModel || 'openai/gpt-oss-120b'
   }
   return { provider, apiKey, model }
@@ -268,7 +275,7 @@ Always respond in valid JSON format with EXACTLY these keys:
         'X-Title': 'CyberTrace Forensics',
       },
       body: JSON.stringify({
-        model: model || 'meta-llama/llama-3.2-3b-instruct:free',
+        model: model || 'deepseek/deepseek-v4-flash-0731:free',
         messages: [
           { role: 'system', content: systemInstruction },
           { role: 'user', content: prompt },

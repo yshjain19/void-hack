@@ -39,46 +39,57 @@ function EntityNode({ data, selected }: NodeProps<EntityNodeData>) {
 
   return (
     <div className={`
-      relative min-w-[130px] rounded-xl p-3 border bg-white text-zinc-900
+      relative w-56 rounded-2xl p-3.5 border bg-white text-zinc-900
       ${riskBorder}
-      ${selected ? 'shadow-lg shadow-red-600/20 ring-2 ring-red-600' : 'shadow-xs'}
-      transition-all duration-200
+      ${selected ? 'shadow-xl shadow-red-600/20 ring-2 ring-red-600' : 'shadow-sm'}
+      transition-all duration-200 hover:shadow-md
     `}>
-      <Handle type="target" position={Position.Top} className="!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white" />
+      {/* 4-way Target Handles (Inbound) */}
+      <Handle type="target" position={Position.Left} id="target-left" className="!bg-zinc-400 hover:!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+      <Handle type="target" position={Position.Top} id="target-top" className="!bg-zinc-400 hover:!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+      <Handle type="target" position={Position.Right} id="target-right" className="!bg-zinc-400 hover:!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+      <Handle type="target" position={Position.Bottom} id="target-bottom" className="!bg-zinc-400 hover:!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
 
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center ${config.color} border border-zinc-200/80`}>
+      {/* 4-way Source Handles (Outbound) */}
+      <Handle type="source" position={Position.Right} id="source-right" className="!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+      <Handle type="source" position={Position.Bottom} id="source-bottom" className="!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+      <Handle type="source" position={Position.Left} id="source-left" className="!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+      <Handle type="source" position={Position.Top} id="source-top" className="!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white transition-colors" />
+
+      <div className="flex items-start gap-2.5">
+        <div className={`w-9 h-9 rounded-xl ${config.bg} flex items-center justify-center ${config.color} border border-zinc-200/80 shrink-0 shadow-2xs`}>
           <Icon className="w-4 h-4" />
         </div>
-        <span className="text-xs font-bold text-zinc-950 leading-tight break-all max-w-[120px]">
-          {data.label.length > 20 ? data.label.slice(0, 20) + '…' : data.label}
-        </span>
-        <div className="flex items-center gap-1">
-          <span className="text-[11px] text-zinc-500 font-semibold capitalize">{data.type}</span>
-          {data.risk_score > 0.3 && (
-            <span className={`text-xs font-bold ${
-              level === 'critical' ? 'text-red-600' :
-              level === 'high' ? 'text-red-500' : 'text-zinc-700'
-            }`}>
-              ⚠
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-1 mb-0.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">
+              {data.type}
             </span>
-          )}
-        </div>
-        {/* Risk bar */}
-        <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden border border-zinc-200">
-          <div
-            className={`h-full rounded-full bg-gradient-to-r ${
-              level === 'critical' ? 'from-red-600 to-red-500' :
-              level === 'high' ? 'from-red-500 to-rose-400' :
-              level === 'medium' ? 'from-zinc-800 to-zinc-600' :
-              'from-zinc-500 to-zinc-300'
-            }`}
-            style={{ width: `${Math.min(data.risk_score * 100, 100)}%` }}
-          />
+            <span className={`text-[10px] font-mono font-black ${
+              level === 'critical' ? 'text-red-600' :
+              level === 'high' ? 'text-amber-600' : 'text-zinc-600'
+            }`}>
+              {((data.risk_score ?? 0) * 100).toFixed(0)}%
+            </span>
+          </div>
+          <p className="text-xs font-bold text-zinc-950 leading-snug truncate" title={data.label}>
+            {data.label}
+          </p>
         </div>
       </div>
 
-      <Handle type="source" position={Position.Bottom} className="!bg-red-600 !w-2.5 !h-2.5 !border-2 !border-white" />
+      {/* Risk bar */}
+      <div className="w-full h-1 bg-zinc-100 rounded-full overflow-hidden border border-zinc-200 mt-2.5">
+        <div
+          className={`h-full rounded-full bg-gradient-to-r ${
+            level === 'critical' ? 'from-red-600 to-red-500' :
+            level === 'high' ? 'from-amber-500 to-orange-400' :
+            level === 'medium' ? 'from-zinc-600 to-zinc-400' :
+            'from-zinc-400 to-zinc-300'
+          }`}
+          style={{ width: `${Math.min((data.risk_score ?? 0) * 100, 100)}%` }}
+        />
+      </div>
     </div>
   )
 }

@@ -153,7 +153,19 @@ export default function Navbar() {
         >
           <Sparkles className="w-3.5 h-3.5 text-red-600 shrink-0" />
           <span className="hidden sm:inline font-bold">
-            {aiConfigState.provider === 'gemini' ? 'Gemini AI' : aiConfigState.provider === 'openai' ? 'OpenAI' : aiConfigState.provider === 'anthropic' ? 'Claude' : aiConfigState.provider === 'ollama' ? 'Ollama' : 'AI Engine'}
+            {aiConfigState.provider === 'gemini'
+              ? 'Gemini AI'
+              : aiConfigState.provider === 'openrouter'
+              ? 'OpenRouter'
+              : aiConfigState.provider === 'groq'
+              ? 'Groq AI'
+              : aiConfigState.provider === 'openai'
+              ? 'OpenAI'
+              : aiConfigState.provider === 'anthropic'
+              ? 'Claude'
+              : aiConfigState.provider === 'ollama'
+              ? 'Ollama'
+              : 'AI Engine'}
           </span>
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${aiConfigState.apiKey ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50' : 'bg-amber-500'}`}

@@ -1,0 +1,11 @@
+Transaction_ID,Date,Sender_Name,Sender_Account,Sender_Bank,Receiver_Name,Receiver_Account,Receiver_Bank,Amount_USD,Payment_Reference,IP_Address,Risk_Flag
+TX-882101,2026-03-01,Alexander Vance,DE89500700100123482100,Deutsche Bank AG,Apex Global Holdings Ltd,GB29BUKB20041591049811,Barclays London Corporate,2450000.00,Capital Injection Tranche 1,194.26.29.112,High Velocity
+TX-882102,2026-03-02,Apex Global Holdings Ltd,GB29BUKB20041591049811,Barclays London Corporate,Meridian Trade Partners,HK02HSBC00019283746500,HSBC Hong Kong,2380000.00,Consulting Fees & Logistics,185.220.101.5,Offshore Routing
+TX-882103,2026-03-04,Meridian Trade Partners,HK02HSBC00019283746500,HSBC Hong Kong,Vance Trust LLC,US98CHAS00028192837401,JPMorgan Chase NY,850000.00,Advisory Kickback Return,103.251.167.20,Circular Flow
+TX-882104,2026-03-05,Meridian Trade Partners,HK02HSBC00019283746500,HSBC Hong Kong,Cayman National Assets,KY88CNB00039482716200,Cayman National Bank,1450000.00,Escrow Surplus Drain,194.26.29.112,Sanctioned Flag
+TX-882105,2026-03-08,Elena Rostova,CY12BOCY00049281726300,Bank of Cyprus,Apex Global Holdings Ltd,GB29BUKB20041591049811,Barclays London Corporate,450000.00,Nominee Management Retainer,194.26.29.112,Nominee Structuring
+TX-882106,2026-03-10,Apex Global Holdings Ltd,GB29BUKB20041591049811,Barclays London Corporate,Alexander Vance,DE89500700100123482100,Deutsche Bank AG,380000.00,Shareholder Dividend Advance,185.220.101.5,Round Tripping Loop
+TX-882107,2026-03-12,Vance Trust LLC,US98CHAS00028192837401,JPMorgan Chase NY,Nexus Realty Corp,US11BOFA00098271625300,Bank of America,820000.00,Luxury Asset Purchase Miami,194.26.29.112,Layering Smurf
+TX-882108,2026-03-14,Unknown Shell Entity,PA09BOPA00059281726300,Banco General Panama,Meridian Trade Partners,HK02HSBC00019283746500,HSBC Hong Kong,9900.00,Smurfing Sub-threshold Wire,194.26.29.112,Structuring Alert
+TX-882109,2026-03-14,Unknown Shell Entity,PA09BOPA00059281726300,Banco General Panama,Meridian Trade Partners,HK02HSBC00019283746500,HSBC Hong Kong,9850.00,Smurfing Sub-threshold Wire,194.26.29.112,Structuring Alert
+TX-882110,2026-03-14,Unknown Shell Entity,PA09BOPA00059281726300,Banco General Panama,Meridian Trade Partners,HK02HSBC00019283746500,HSBC Hong Kong,9950.00,Smurfing Sub-threshold Wire,194.26.29.112,Structuring Alert

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import ReactFlow, {
   Controls, MiniMap, Background, BackgroundVariant,
   useNodesState, useEdgesState, addEdge,
+  MarkerType,
   type Connection, type Edge, type Node,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
@@ -19,12 +20,13 @@ import { useCase } from '../lib/CaseContext'
 // Custom node types registered outside component to avoid React Flow warnings
 const nodeTypes = { entity: EntityNode }
 
-// Realistic Forensic Investigation Default / Demo Graph Data
+// Realistic Forensic Investigation Default / Demo Graph Data (Structured in 4 Logical Forensic Tiers)
 export const DEFAULT_FAKE_NODES: Node[] = [
+  // --- Tier 1 (x: 60): Controllers, Beneficiaries & Key Nominees ---
   {
     id: 'n1',
     type: 'entity',
-    position: { x: 80, y: 120 },
+    position: { x: 60, y: 120 },
     data: {
       label: 'Alexander Vance',
       type: 'person',
@@ -38,9 +40,27 @@ export const DEFAULT_FAKE_NODES: Node[] = [
     },
   },
   {
+    id: 'n6',
+    type: 'entity',
+    position: { x: 60, y: 380 },
+    data: {
+      label: 'Elena Rostova',
+      type: 'person',
+      risk_score: 0.81,
+      properties: {
+        role: 'Nominee Director',
+        nationality: 'Cyprus / St. Kitts',
+        directorships: '43 registered shell entities',
+        ofac_screening: 'Secondary Review',
+      },
+    },
+  },
+
+  // --- Tier 2 (x: 440): Corporate Vehicles, Shells & Trusts ---
+  {
     id: 'n2',
     type: 'entity',
-    position: { x: 420, y: 80 },
+    position: { x: 440, y: 120 },
     data: {
       label: 'Apex Global Holdings Ltd',
       type: 'organization',
@@ -56,7 +76,7 @@ export const DEFAULT_FAKE_NODES: Node[] = [
   {
     id: 'n3',
     type: 'entity',
-    position: { x: 80, y: 380 },
+    position: { x: 440, y: 380 },
     data: {
       label: 'Vance Trust LLC',
       type: 'organization',
@@ -69,10 +89,12 @@ export const DEFAULT_FAKE_NODES: Node[] = [
       },
     },
   },
+
+  // --- Tier 3 (x: 820): Operational Accounts & Intermediaries ---
   {
     id: 'n4',
     type: 'entity',
-    position: { x: 420, y: 380 },
+    position: { x: 820, y: 40 },
     data: {
       label: 'Deutsche Bank Acc ****4821',
       type: 'account',
@@ -88,7 +110,7 @@ export const DEFAULT_FAKE_NODES: Node[] = [
   {
     id: 'n5',
     type: 'entity',
-    position: { x: 760, y: 80 },
+    position: { x: 820, y: 220 },
     data: {
       label: 'Barclays Escrow Acc ****9104',
       type: 'account',
@@ -102,41 +124,27 @@ export const DEFAULT_FAKE_NODES: Node[] = [
     },
   },
   {
-    id: 'n6',
+    id: 'n9',
     type: 'entity',
-    position: { x: 420, y: -160 },
+    position: { x: 820, y: 420 },
     data: {
-      label: 'Elena Rostova',
-      type: 'person',
-      risk_score: 0.81,
+      label: 'Meridian Trade Partners',
+      type: 'organization',
+      risk_score: 0.89,
       properties: {
-        role: 'Nominee Director',
-        nationality: 'Cyprus / St. Kitts',
-        directorships: '43 registered shell entities',
-        ofac_screening: 'Secondary Review',
+        jurisdiction: 'Hong Kong (HK)',
+        activity: 'Phantom logistics invoicing',
+        invoiced_total: '$8,720,000.00',
+        audit_flag: 'Round-tripping / Circular flow',
       },
     },
   },
-  {
-    id: 'n7',
-    type: 'entity',
-    position: { x: 1060, y: -140 },
-    data: {
-      label: '194.26.29.112',
-      type: 'ip',
-      risk_score: 0.76,
-      properties: {
-        isp: 'Hostinger International Offshore',
-        country: 'Panama (PA)',
-        anonymization: 'Tor Exit Node / Bulletproof VPS',
-        threat_feed: 'AlienVault OTX Malicious',
-      },
-    },
-  },
+
+  // --- Tier 4 (x: 1200): Endpoints, Offshore Drains & Cyber Footprint ---
   {
     id: 'n8',
     type: 'entity',
-    position: { x: 760, y: -140 },
+    position: { x: 1200, y: 60 },
     data: {
       label: 'transfers@apex-holdings.ch',
       type: 'email',
@@ -150,25 +158,25 @@ export const DEFAULT_FAKE_NODES: Node[] = [
     },
   },
   {
-    id: 'n9',
+    id: 'n7',
     type: 'entity',
-    position: { x: 760, y: 380 },
+    position: { x: 1200, y: 220 },
     data: {
-      label: 'Meridian Trade Partners',
-      type: 'organization',
-      risk_score: 0.89,
+      label: '194.26.29.112',
+      type: 'ip',
+      risk_score: 0.76,
       properties: {
-        jurisdiction: 'Hong Kong (HK)',
-        activity: 'Phantom logistics invoicing',
-        invoiced_total: '$8,720,000.00',
-        audit_flag: 'Round-tripping / Circular flow',
+        isp: 'Hostinger International Offshore',
+        country: 'Panama (PA)',
+        anonymization: 'Tor Exit Node / Bulletproof VPS',
+        threat_feed: 'AlienVault OTX Malicious',
       },
     },
   },
   {
     id: 'n10',
     type: 'entity',
-    position: { x: 1100, y: 220 },
+    position: { x: 1200, y: 420 },
     data: {
       label: 'Cayman National Acc ****3310',
       type: 'account',
@@ -188,112 +196,217 @@ export const DEFAULT_FAKE_EDGES: Edge[] = [
     id: 'e1',
     source: 'n1',
     target: 'n2',
-    label: 'CONTROLS_UBO',
+    sourceHandle: 'source-right',
+    targetHandle: 'target-left',
+    type: 'smoothstep',
+    label: 'CONTROLS_UBO (100%)',
     animated: true,
     style: { stroke: '#dc2626', strokeWidth: 2.5 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#dc2626' },
     labelStyle: { fill: '#991b1b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fecaca', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e2',
     source: 'n1',
     target: 'n3',
+    sourceHandle: 'source-bottom',
+    targetHandle: 'target-top',
+    type: 'smoothstep',
     label: 'TRUSTEE_OWNER',
     style: { stroke: '#71717a', strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#71717a' },
     labelStyle: { fill: '#18181b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#e4e4e7', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e3',
     source: 'n6',
     target: 'n2',
+    sourceHandle: 'source-right',
+    targetHandle: 'target-left',
+    type: 'smoothstep',
     label: 'NOMINEE_DIRECTOR',
-    style: { stroke: '#dc2626', strokeWidth: 2 },
-    labelStyle: { fill: '#991b1b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    style: { stroke: '#ea580c', strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#ea580c' },
+    labelStyle: { fill: '#9a3412', fontSize: 10, fontWeight: '700' },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fed7aa', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e4',
     source: 'n2',
     target: 'n5',
-    label: 'ORIGINATES_TRANSFER ($4.2M)',
+    sourceHandle: 'source-right',
+    targetHandle: 'target-left',
+    type: 'smoothstep',
+    label: 'WIRE_TRANSFER ($2.45M)',
     animated: true,
     style: { stroke: '#dc2626', strokeWidth: 2.5 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#dc2626' },
     labelStyle: { fill: '#991b1b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fecaca', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e5',
     source: 'n5',
     target: 'n9',
-    label: 'CIRCULAR_ESCROW',
+    sourceHandle: 'source-bottom',
+    targetHandle: 'target-top',
+    type: 'smoothstep',
+    label: 'CIRCULAR_ESCROW ($2.38M)',
     animated: true,
-    style: { stroke: '#ea580c', strokeWidth: 2 },
-    labelStyle: { fill: '#c2410c', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    style: { stroke: '#dc2626', strokeWidth: 2.5 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#dc2626' },
+    labelStyle: { fill: '#991b1b', fontSize: 10, fontWeight: '700' },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fecaca', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e6',
     source: 'n9',
     target: 'n10',
-    label: 'OFFSHORE_DRAIN ($3.1M)',
+    sourceHandle: 'source-right',
+    targetHandle: 'target-left',
+    type: 'smoothstep',
+    label: 'OFFSHORE_DRAIN ($1.45M)',
     animated: true,
     style: { stroke: '#991b1b', strokeWidth: 3 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#991b1b' },
     labelStyle: { fill: '#7f1d1d', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fecaca', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e7',
     source: 'n9',
     target: 'n3',
+    sourceHandle: 'source-left',
+    targetHandle: 'target-right',
+    type: 'smoothstep',
     label: 'KICKBACK_RETURN ($850K)',
     animated: true,
-    style: { stroke: '#dc2626', strokeWidth: 2 },
+    style: { stroke: '#dc2626', strokeWidth: 2.5 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: '#dc2626' },
     labelStyle: { fill: '#991b1b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fecaca', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e8',
     source: 'n2',
     target: 'n4',
-    label: 'MANAGEMENT_FEE',
-    style: { stroke: '#71717a', strokeWidth: 1.5 },
+    sourceHandle: 'source-right',
+    targetHandle: 'target-left',
+    type: 'smoothstep',
+    label: 'MANAGEMENT_FEE ($380K)',
+    style: { stroke: '#71717a', strokeWidth: 1.8 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#71717a' },
     labelStyle: { fill: '#18181b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#e4e4e7', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e9',
     source: 'n7',
     target: 'n8',
+    sourceHandle: 'source-top',
+    targetHandle: 'target-bottom',
+    type: 'smoothstep',
     label: 'TOR_AUTH_LOGIN',
     animated: true,
     style: { stroke: '#dc2626', strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#dc2626' },
     labelStyle: { fill: '#991b1b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#fecaca', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
   {
     id: 'e10',
     source: 'n8',
     target: 'n5',
+    sourceHandle: 'source-left',
+    targetHandle: 'target-right',
+    type: 'smoothstep',
     label: 'INVOICE_RELEASE',
-    style: { stroke: '#71717a', strokeWidth: 2 },
+    style: { stroke: '#71717a', strokeWidth: 1.8 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#71717a' },
     labelStyle: { fill: '#18181b', fontSize: 10, fontWeight: '700' },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
+    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.96, rx: 6, ry: 6, stroke: '#e4e4e7', strokeWidth: 1.2 },
+    labelBgPadding: [8, 4],
   },
 ]
 
-// Grid layout helper for live arbitrary graph nodes
+// Resolve best connection handles based on relative geometric placement of nodes
+function resolveEdgeHandles(sourceNode?: Node, targetNode?: Node) {
+  if (!sourceNode || !targetNode) {
+    return { sourceHandle: 'source-right', targetHandle: 'target-left' }
+  }
+  const sx = sourceNode.position.x
+  const sy = sourceNode.position.y
+  const tx = targetNode.position.x
+  const ty = targetNode.position.y
+  const dx = tx - sx
+  const dy = ty - sy
+
+  // Predominantly horizontal connection
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    if (dx > 0) {
+      return { sourceHandle: 'source-right', targetHandle: 'target-left' }
+    } else {
+      return { sourceHandle: 'source-left', targetHandle: 'target-right' }
+    }
+  }
+
+  // Predominantly vertical connection
+  if (dy > 0) {
+    return { sourceHandle: 'source-bottom', targetHandle: 'target-top' }
+  } else {
+    return { sourceHandle: 'source-top', targetHandle: 'target-bottom' }
+  }
+}
+
+// Hierarchical layout helper for live case graph nodes
 function layoutNodes(nodes: any[], edges: any[]) {
-  const cols = Math.ceil(Math.sqrt(nodes.length))
-  return nodes.map((n, i) => ({
-    ...n,
-    position: n.position && (n.position.x !== 0 || n.position.y !== 0)
-      ? n.position
-      : {
-          x: (i % cols) * 260 + 60,
-          y: Math.floor(i / cols) * 220 + 60,
-        },
-  }))
+  const typeOrder: Record<string, number> = {
+    person: 0,
+    organization: 1,
+    account: 2,
+    email: 3,
+    ip: 3,
+    phone: 3,
+    address: 3,
+  }
+
+  const tiers: Record<number, any[]> = { 0: [], 1: [], 2: [], 3: [] }
+  nodes.forEach(n => {
+    const t = typeOrder[n.data?.type || n.type] ?? 1
+    tiers[t].push(n)
+  })
+
+  const colWidth = 380
+  const rowHeight = 180
+  const positioned: any[] = []
+
+  Object.entries(tiers).forEach(([tierKey, tierNodes]) => {
+    const colIndex = Number(tierKey)
+    tierNodes.forEach((node, rowIndex) => {
+      positioned.push({
+        ...node,
+        position: node.position && (node.position.x !== 0 || node.position.y !== 0)
+          ? node.position
+          : {
+              x: 60 + colIndex * colWidth,
+              y: 80 + rowIndex * rowHeight,
+            },
+      })
+    })
+  })
+
+  return positioned
 }
 
 export default function GraphView() {
@@ -350,19 +463,44 @@ export default function GraphView() {
           data.edges,
         )
 
-        const rfEdges: Edge[] = (data.edges || []).map((e: any) => ({
-          id: e.id,
-          source: e.source,
-          target: e.target,
-          label: e.relationship,
-          animated: e.weight > 0.7,
-          style: {
-            stroke: e.weight > 0.8 ? '#dc2626' : '#71717a',
-            strokeWidth: Math.max(1.8, e.weight * 2.8),
-          },
-          labelStyle: { fill: '#09090b', fontSize: 10, fontWeight: '700' },
-          labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95, rx: 4, ry: 4 },
-        }))
+        const rfEdges: Edge[] = (data.edges || []).map((e: any) => {
+          const sourceNode = rfNodes.find(n => n.id === e.source)
+          const targetNode = rfNodes.find(n => n.id === e.target)
+          const { sourceHandle, targetHandle } = resolveEdgeHandles(sourceNode, targetNode)
+          const isCritical = (e.weight ?? 0.5) > 0.75
+          const strokeColor = isCritical ? '#dc2626' : '#71717a'
+
+          return {
+            id: e.id,
+            source: e.source,
+            target: e.target,
+            sourceHandle,
+            targetHandle,
+            type: 'smoothstep',
+            label: e.relationship,
+            animated: isCritical,
+            style: {
+              stroke: strokeColor,
+              strokeWidth: isCritical ? 2.5 : 1.8,
+            },
+            markerEnd: {
+              type: MarkerType.ArrowClosed,
+              width: 15,
+              height: 15,
+              color: strokeColor,
+            },
+            labelStyle: { fill: isCritical ? '#991b1b' : '#18181b', fontSize: 10, fontWeight: '700' },
+            labelBgStyle: {
+              fill: '#ffffff',
+              fillOpacity: 0.96,
+              rx: 6,
+              ry: 6,
+              stroke: isCritical ? '#fecaca' : '#e4e4e7',
+              strokeWidth: 1.2,
+            },
+            labelBgPadding: [8, 4],
+          }
+        })
 
         setNodes(rfNodes)
         setEdges(rfEdges)
@@ -596,6 +734,7 @@ export default function GraphView() {
             fitView
             minZoom={0.2}
             maxZoom={2.5}
+            defaultEdgeOptions={{ type: 'smoothstep' }}
             proOptions={{ hideAttribution: true }}
           >
             <Controls className="!bottom-4 !left-4 !bg-white !border-zinc-200 !rounded-lg !shadow-md" />
